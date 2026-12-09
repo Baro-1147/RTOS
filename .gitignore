@@ -1,0 +1,28 @@
+# Build & toolchain artifacts
+stm32_firmware/build/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# Python & environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Large raw datasets & video intermediates
+rpi5_vision/dataset/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+~$*
