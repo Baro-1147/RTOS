@@ -18,6 +18,12 @@
 #define T_COOLDOWN_MS           70UL  /* >= 2 khung ở 30 FPS, cho buffer V4L2 sạch */
 #define T_IDLE_LOW_STABLE_MS     5UL  /* PA0 phải LOW liên tục chừng này mới bật LED */
 
+#ifdef DITHER_COOLDOWN
+/* Chờ ngẫu nhiên d µs trong [0, DITHER_MAX_US] (1 khung ở 30 FPS) cuối IDLE để phá khoá pha camera. */
+#define DITHER_MAX_US        33333UL
+#define DITHER_SEED      0x2545F491UL
+#endif
+
 void fsm_run_forever(void);
 
 #endif

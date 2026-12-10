@@ -5,6 +5,9 @@ CFLAGS  = -mcpu=cortex-m3 -mthumb -O2 -g -std=c11 -Wall -Wextra -ffreestanding \
           -ffunction-sections -fdata-sections -fno-tree-loop-distribute-patterns -Iinc
 LDFLAGS = -nostdlib -Tstm32f103c8.ld -Wl,--gc-sections -Wl,-Map=build/rtos_g2.map -lgcc
 SRCS    = $(wildcard src/*.c)
+ifeq ($(DITHER),1)
+CFLAGS += -DDITHER_COOLDOWN
+endif
 ifeq ($(MONITOR),1)
 CFLAGS += -DPIN_MONITOR
 endif

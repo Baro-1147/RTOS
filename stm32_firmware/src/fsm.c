@@ -55,26 +55,59 @@ static void handle_command(void)
 #endif
 }
 
-/* IDLE: LED tắt, chờ PA0 LOW ổn định T_IDLE_LOW_STABLE_MS.
+#ifdef DITHER_COOLDOWN
+/* xorshift32 + chờ d µs bằng TIM2 (1 µs/tick) ở cuối IDLE, ngoài cửa sổ đo, không UART. */
+static uint32_t rng_state = DITHER_SEED;
+
+static uint32_t rng_next(void)
+{
+    uint32_t x = rng_state;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    rng_state = x;
+    return x;
+}
+
+static void dither_wait(void)
+{
+    uint32_t d = rng_next() % (DITHER_MAX_US + 1UL);
+
+    tim2_reset();
+    tim2_start();
+    while (tim2_now_us() < d) { }
+    tim2_stop();
+}
+#endif
+
+/* IDLE: LED tắt, chờ PA0 LOW ổn định T_IDLE_LOW_STABLE_MS (và chờ thêm d µs nếu bật DITHER_COOLDOWN).
  * Thấy PA0 HIGH trước khi bật LED -> in FALSE_TRIGGER một lần, chờ về LOW. */
 static void state_idle(void)
 {
-    uint32_t low_ms = 0;
-    uint8_t  reported = 0;
+    uint8_t reported = 0;
 
     led_off();
-    while (low_ms < T_IDLE_LOW_STABLE_MS || paused) {
-        handle_command();
-        if (resp_level()) {
-            low_ms = 0;
-            if (!reported && !paused) {
-                uart1_puts("0,0,FALSE_TRIGGER\n");   /* trial_id 0 = không thuộc phép đo nào */
-                reported = 1;
+    for (;;) {
+        uint32_t low_ms = 0;
+        while (low_ms < T_IDLE_LOW_STABLE_MS || paused) {
+            handle_command();
+            if (resp_level()) {
+                low_ms = 0;
+                if (!reported && !paused) {
+                    uart1_puts("0,0,FALSE_TRIGGER\n");   /* trial_id 0 = không thuộc phép đo nào */
+                    reported = 1;
+                }
+            } else {
+                low_ms++;
             }
-        } else {
-            low_ms++;
+            delay_ms(1);
         }
-        delay_ms(1);
+#ifdef DITHER_COOLDOWN
+        dither_wait();
+        if (!resp_level()) { break; }
+#else
+        break;
+#endif
     }
 }
 
@@ -143,6 +176,11 @@ void fsm_run_forever(void)
     uart1_puts("# LOOPBACK,PB0->PA0,phim 1=20ms 2=70ms 3=510ms 4=0.5ms 0=tat,delay_us=");
     uart1_put_u32(loopback_delay_us());
     uart1_puts("\n");
+#endif
+#ifdef DITHER_COOLDOWN
+    uart1_puts("# DITHER,max_us=");
+    uart1_put_u32(DITHER_MAX_US);
+    uart1_puts(",rng=xorshift32\n");
 #endif
     uart1_puts("trial_id,t_e2e_us,status\n");
     for (;;) {

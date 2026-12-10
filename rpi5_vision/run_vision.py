@@ -96,9 +96,11 @@ def main() -> None:
         width = args.width or 320
         height = args.height or 240
         fourcc = args.fourcc or "YUYV"
-        model_path = args.model or "models/tiny_cnn_int8.onnx"
-        bufsize = args.buffersize if args.buffersize is not None else 1
-        threads = args.threads or 2
+        # Benchmarked FP32 (80.1 us) faster than QDQ INT8 (83.7 us) on L1-resident 16 KB model; override with --model if desired
+        model_path = args.model or "models/tiny_cnn_fp32.onnx"
+        # buf=1 drops ~50% V4L2 frames on Orbbec Astra Pro (652/1000 missed); buf=2 eliminates frame drops
+        bufsize = args.buffersize if args.buffersize is not None else 2
+        threads = args.threads or 1
     else:  # threshold fallback
         width = args.width or 320
         height = args.height or 240

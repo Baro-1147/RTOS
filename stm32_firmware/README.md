@@ -6,9 +6,11 @@ C thuần thao tác thanh ghi theo RM0008. Không HAL, không CMSIS, không đ�
 
 | Mốc | Nội dung | Tình trạng |
 |---|---|---|
-| A1 · 03/12 | Clock HSE 8 → 72 MHz · GPIOA (PA5, PA0, PA9/PA10) · USART1 115200 · TIM2 1 µs/tick + tràn + Input Capture CH1 · tự kiểm | ✅ **08/12 chạy trên chip thật**: `SELFTEST,tim2_us=200005,ovf=3,PASS` · chưa push lên repo nhóm |
-| A2 · 04/12 | FSM 5 bước, in CSV `trial_id,t_e2e_us,status` | ✅ 08/12 chạy trên chip thật (2,1 KB) · chờ review chéo với Văn |
-| A3 · 05–06/12 | Nạp ST-Link, test vòng có trễ giả lập 20 / 70 / 510 ms | ✅ **08/12 test vòng ĐẠT 5/5 mức, sai số 0 µs** (log `test_vong_20261208_151021.log`) · độ chuẩn thạch anh 8 MHz chưa đo (cần logic analyzer) |
+| A1 · 03/12 | Clock HSE 8 → 72 MHz · GPIOA (PA5, PA0, PA9/PA10) · USART1 115200 · TIM2 1 µs/tick + tràn + Input Capture CH1 · tự kiểm | ✅ **08/12 chạy trên chip thật**: `SELFTEST,tim2_us=200005,ovf=3,PASS` · đã có trên repo nhóm |
+| A2 · 04/12 | FSM 5 bước, in CSV `trial_id,t_e2e_us,status` | ✅ 08/12 chạy trên chip thật (2,1 KB) · hỗ trợ thêm cờ `-Dither` (`0–33,3 ms`) |
+| A3 · 05–06/12 | Nạp ST-Link, test vòng có trễ giả lập 20 / 70 / 510 ms | ✅ **08/12 test vòng ĐẠT 5/5 mức, sai số 0 µs** · ✅ **09/12 chạy lại trên board hàn: ĐẠT 5/5, sai số 0 µs** (`data_samples/icp1_stm32/`) |
+| ICP-2 · 09/12 | Vòng kín với RPi 5 + Astra Pro (bản đo thật `rtos_g2.bin`) | ✅ **55/55 SUCCESS**, 0 lỗi (`data_samples/icp2_smoke50/`) |
+| ICP-3/4 · 09/12 | 5 lượt × 1.050 mẫu (có & không `-Dither`) | ✅ **5.250/5.250 SUCCESS**, 0 lỗi (`data_samples/icp3_icp4_1000/`) |
 
 ## Nối dây
 
@@ -45,15 +47,16 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 Linux / RPi: `make`. Ra `build/rtos_g2.elf`, `.bin`, `.hex`.
 
-Ba bản, mỗi bản ra file riêng trong `build/`:
+Bốn bản, mỗi bản ra file riêng trong `build/`:
 
 | Lệnh | File nạp | Dùng khi |
 |---|---|---|
-| `build.ps1` | `rtos_g2.hex` | đo thật với RPi (ICP-2 trở đi) |
-| `build.ps1 -Loopback` | `rtos_g2_loopback.hex` | test A3, không cần RPi |
-| `build.ps1 -Monitor` | `rtos_g2_monitor.hex` | kiểm dây: LED sáng 1 s / tắt 1 s, in `PA0=0/1` khi đổi mức |
+| `build.ps1` | `rtos_g2.bin` | đo thật cooldown cố định `70 ms` (`ICP-2`) |
+| `build.ps1 -Dither` | `rtos_g2_dither.bin` | đo thật có chờ ngẫu nhiên `0–33,3 ms` phá khoá pha (`ICP-3`/`ICP-4`) |
+| `build.ps1 -Loopback` | `rtos_g2_loopback.bin` | test A3, không cần RPi |
+| `build.ps1 -Monitor` | `rtos_g2_monitor.bin` | kiểm dây: LED sáng 1 s / tắt 1 s, in `PA0=0/1` khi đổi mức |
 
-Linux: `make`, `make LOOPBACK=1`, `make MONITOR=1` (ra cùng tên `rtos_g2.*`, nhớ `make clean` giữa hai bản).
+Linux: `make`, `make DITHER=1`, `make LOOPBACK=1`, `make MONITOR=1` (ra cùng tên `rtos_g2.*`, nhớ `make clean` giữa hai bản).
 
 ## Test vòng A3 (bản `-Loopback`)
 

@@ -1,0 +1,44 @@
+{
+  "label": "baseline",
+  "paired_count": 1000,
+  "warmup_dropped": 40,
+  "raw_stm32_success": 1050,
+  "raw_rpi_events": 1050,
+  "errors": {
+    "TIMEOUT": 0,
+    "ERR_SYNC": 0,
+    "FALSE_TRIGGER": 0
+  },
+  "negative_cam_total_count": 0,
+  "kpi_ms": {
+    "min": 23.133,
+    "mean": 42.008551,
+    "p50": 42.219,
+    "p95": 56.1507,
+    "p99": 58.91585,
+    "max": 64.259,
+    "std": 9.594303451534099,
+    "jitter_p99_p50": 16.696849999999998
+  },
+  "deadline_ms": 66.67,
+  "realtime_compliance_pct": 100.0,
+  "p95_pass": true,
+  "reliability_success_pct": 100.0,
+  "stages_mean_ms": {
+    "T_cam_total": 41.272641,
+    "T_pre": 0.20289600000000002,
+    "T_ai": 0.5101939999999999,
+    "T_gpio": 0.02282
+  },
+  "stages_pct": {
+    "T_cam_total": 98.2481899935087,
+    "T_pre": 0.482987380355014,
+    "T_ai": 1.2145003525591729,
+    "T_gpio": 0.05432227357711053
+  },
+  "stages_pct_sum": 100.0,
+  "bottleneck": "T_cam_total",
+  "diag_cam_acq_mean_ms": 32.68828,
+  "cpu_temp_mean_c": 62.842600000000004,
+  "cpu_temp_max_c": 67.2
+}
